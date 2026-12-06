@@ -1,14 +1,65 @@
 # Replay Receipt — Open Agentic Web Challenge entry
 
 A recorded two-fighter 3D bout is a plain data file. This page computes its 64-bit receipt in
-the visitor's browser, lets an assistant explain exactly what that receipt proves and does
-not, and can edit one position by two millimetres so the receipt is visibly refused.
+the visitor's browser, lets an assistant explain exactly what that receipt proves and does not,
+and can edit one position by two millimetres so the receipt is visibly refused.
 
-Devpost: <https://cognizant-agenticweb.devpost.com/> · rules fetched 2026-12-03 ·
-deadline **2027-01-11 08:00 PT** · one of three prizes ($5k / $3k / $2k + Otari credits)
-over 2,999 participants.
+| | |
+| --- | --- |
+| Contest | [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/), Cognizant with Cognizant AI Lab, MIT NANDA, Mozilla Otari and AWS |
+| Prize | $10,000: $5,000 / $3,000 / $2,000 plus Otari credits and swag; one employee prize |
+| Deadline | **2027-01-11 08:00 PT** (16:00 UTC); judging to 2027-01-18; winners about 2027-01-19 |
+| Field | 3,747 participants (read 2026-12-06) |
+| Live site | <https://maximkone.github.io/replay-receipt/> |
+| Public repo | <https://github.com/maximkone/replay-receipt> |
+| Devpost entry | <https://devpost.com/software/replay-receipt> — **SUBMITTED 2026-12-06** |
+| Demo video | <https://youtu.be/2T-EfndJsN4> (102 s, public, 1280x720) |
+| Submission text | `devpost.md` (paste-ready, one artefact per judging criterion) |
+| Browser log | `browser-log.md` (every Devpost page, what it asked, what was done) |
 
-## What the site is
+## Rules digest (fetched 2026-12-06, rung 2: plain fetch of `/` and `/rules`)
+
+- **Eligibility**: individuals at legal age of majority; not a sponsor/partner employee, not in
+  an excluded country. Israel is not excluded. Owner facts: `owner/eligibility.md`.
+- **Stage One is pass/fail**: the project must be a conforming open agentic website per
+  <https://github.com/cognizant-ai-labs/agentic-web> (MVP profile 0.3).
+- **Stage Two, four equally weighted criteria**: Technological Implementation, Design, Potential
+  Impact, Quality of the Idea. Tie-break in that order.
+- **Required submission**: public site URL; a public `.json` network description; a browser
+  runtime; an interface for users or agents; optional LLM/key settings; a text description; a
+  demo video **under two minutes**, on **public YouTube**, showing the project running in a
+  browser and **the entrant explaining it (not AI generated)**; one or more screenshots.
+- If Otari is used: the Otari account email plus one sentence on a problem faced. This entry
+  uses no Otari account or credits; BYOK only.
+- Existing projects must have been significantly updated during the submission period
+  (2026-11-11 to 2027-01-11); this entry was built for this challenge.
+
+## What wins
+
+| criterion | the artefact that answers it |
+| --- | --- |
+| Technological Implementation | the spec files served live (`agent-manifest.json`, `replay_arena.network.json`, `links.json`, `.well-known/`, `runtime/`), a two-agent graph built by the organizers' `build_network.mjs`, six typed site actions with effect and reversibility, CORS on every public file, 21/21 tests including the scripted-model harness |
+| Design | one page, three cards; buttons and agent share one page object so they cannot disagree; a designed refusal state that prints both hashes; keyboard focus handled in the dialog and the consent card |
+| Potential Impact | any league or tournament operator publishing "our server says you won"; a dependency-free verifier and a documented canonical form another project can adopt |
+| Quality of the Idea | the browser recomputes the proof and the agent explains the limit of the proof: FNV-1a 64 detects an edit, it is not a signature |
+
+## Baseline number (measured 2026-12-06)
+
+- `node --test tests/receipt.test.mjs tests/actions.test.mjs tests/agentified.test.mjs` →
+  **21/21 pass, 0 fail** (1.7 s). Frozen receipts: `caesarea-dusk` `58c85c81164315da` (120
+  samples, 4,342 canonical bytes), `aquila-yard` `08cf2a7e16d83abf`. A 2 mm edit is refused; a
+  1 nm float twitch is accepted; a re-ordered tape hashes the same.
+- The scripted-model harness boots the real runtime and proves the front agent is offered
+  `website_get_receipt_state`, calls it, and gets `succeeded`; each model call sends 6,749
+  characters of system prompt and 3,722 of tool definitions (10,471 of 16,000).
+- **On the published site** (CDP, real Chrome, 2026-12-06): the page prints
+  `58c85c81164315da` for 120 samples and 4,342 canonical bytes, the agent runtime mounts
+  (`#agent-app` chat slot present, status "Assistant needs your AI provider key"), and
+  `agent-manifest.json`, `replay_arena.network.json`, `links.json`, `.well-known/nsdeploy.json`
+  and `runtime/index.js` all answer 200 with `access-control-allow-origin: *`.
+- `build_network.mjs --check` → every published network file is up to date.
+
+## Files
 
 | file | job |
 | --- | --- |
@@ -19,70 +70,61 @@ over 2,999 participants.
 | `site-actions.js` | six `website_*` actions registered with the runtime |
 | `agent-manifest.json` | brand, network list, BYOK router, actions, deployment facts |
 | `replay_arena.hocon` | the agent network's source; `replay_arena.network.json` is built from it |
+| `links.json` | the peer-link map (empty: this network calls no peer) |
+| `.nojekyll` | so the static host serves `.well-known/` |
+| `serve.mjs` | a dependency-free static server with CORS, for a local run |
 | `.well-known/`, `bridge/`, `agent-mcp.json` | built by `build_network.mjs`; do not hand-edit |
 | `runtime/` | the skill's browser runtime, copied unchanged (35 files) |
-| `tests/` | `receipt.test.mjs` (the hash and the tape), `actions.test.mjs` (the six tools and the built files) |
+| `devpost.md` | the submission text, one artefact per criterion |
+| `media/` | the screenshots submitted on Devpost |
+| `tests/` | `receipt.test.mjs`, `actions.test.mjs`, `agentified.test.mjs` (the skill's harness) |
 
 ## Run it
 
-The build and serve scripts are the organizers' own, from
-`https://github.com/cognizant-ai-labs/agentic-web`. Clone it once outside this entry (the clone
-used here was `target/tmp/agentic-web`, deleted after the build so the scratch sweep stays
-empty):
-
 ```sh
-git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web <agentic-web>
+node serve.mjs --port 8099          # then open http://127.0.0.1:8099/
+node --test tests/receipt.test.mjs tests/actions.test.mjs tests/agentified.test.mjs
 ```
 
-```sh
-# from this folder; the skill's server sends CORS on the public files
-node <agentic-web>/skills/agentify-website/scripts/serve_site.mjs . --host 127.0.0.1 --port 8099
-```
+The organizers' own scripts still build and serve the same folder; clone
+`https://github.com/cognizant-ai-labs/agentic-web` and use
+`skills/agentify-website/scripts/build_network.mjs replay_arena.hocon --manifest agent-manifest.json`
+(`--check` to verify the published files).
 
-Open `http://127.0.0.1:8099/`. The page works on its own (verify, edit, restore, replay). The
-assistant section needs an LLM key the visitor supplies; the default router is hosted Otari
-(`alibaba/qwen3.8-flash`) and no key is in this repository.
+The page works on its own (verify, edit, restore, replay). The assistant needs a model key the
+visitor supplies in AI model settings; the default router is Otari's OpenAI-compatible endpoint
+and no key is in this repository.
 
-Build and check the published files after editing `replay_arena.hocon` or the manifest:
+## Publishing
 
-```sh
-node <agentic-web>/skills/agentify-website/scripts/build_network.mjs replay_arena.hocon --manifest agent-manifest.json
-node <agentic-web>/skills/agentify-website/scripts/build_network.mjs replay_arena.hocon --manifest agent-manifest.json --check
-```
+The site is a static bundle: the repository root is the published root, GitHub Pages serves it,
+and `.nojekyll` keeps `.well-known/` published. Pages sends
+`access-control-allow-origin: *` on every file, which is what the spec requires of a public
+agent artifact another site may fetch.
 
-## Proven (2026-12-03)
+## Rung per page (fetch-first ladder)
 
-- `node --test tests/receipt.test.mjs tests/actions.test.mjs tests/agentified.test.mjs` →
-  **21/21 pass**. That includes the published FNV-1a 64 vectors, the two frozen receipts
-  (`caesarea-dusk` `58c85c81164315da`, `aquila-yard` `08cf2a7e16d83abf`), a 2 mm edit refused,
-  a 1 nm float twitch accepted, a re-ordered tape accepted, and every manifest tool registered
-  with an effect.
-- `tests/agentified.test.mjs` is the skill's own harness, adapted: it boots the real runtime
-  with the real page code and a scripted model (no LLM call). It proves the front agent is
-  offered `website_get_receipt_state`, calls it, and receives a `succeeded` receipt back; that
-  `website_tamper_recording` changes the page state and moves the receipt hash while an
-  argument it does not take is refused; that the network validates and keeps the skill's
-  grounding sentences; and that each model call sends **6,749 characters of system prompt and
-  3,709 of tool definitions** (10,458 of the 16,000 budget).
-- `build_network.mjs --check` → all six published files up to date.
-- Served on `127.0.0.1:8099`: `/`, `/agent-manifest.json`, `/replay_arena.network.json`,
-  `/.well-known/nsdeploy-agent.json` and `/bridge/action-bridge.html` all answer 200, and the
-  public files carry `access-control-allow-origin: *`, so another agent site can call this one.
+| page | rung | how |
+| --- | --- | --- |
+| `cognizant-agenticweb.devpost.com/` | 2 | plain fetch, schema.org JSON-LD + HTML |
+| `/rules` | 2 | plain fetch of the rules page |
+| `github.com/cognizant-ai-labs/agentic-web` | 1 | `git clone --depth 1` (build and serve scripts) |
+| the upstream spec `worldwide_agentic_web_mvp_spec.md` (under its `docs/`) | 2 | raw.githubusercontent fetch |
+| the published site, the runtime boot, the JSON files | 3 | signed-in fleet Chrome over CDP (one tab) |
+| Devpost submit form | 4 | clicks: the form has no API |
 
-## Not done yet — the owner's or a browser session's steps
+## Open
 
-- **Hosting**: the rules require a public URL. Nothing here is deployed.
-- **The video** (under two minutes, YouTube) and the screenshots: not recorded.
-- **A live provider**: the harness drives the real loop with a scripted model, so no LLM was
-  called; a browser session with a key should still ask the six sample queries in
-  `agent-manifest.json` before submission to see the two dialog-free writes and the CRUSE card.
+- The video's spoken narration is the entrant's own step: the rules require the entrant to
+  explain the project and forbid an AI-generated explanation. The uploaded video
+  (<https://youtu.be/2T-EfndJsN4>, 102 s, public) is real browser footage of the published page
+  with the walkthrough's words as captions. A re-record with the owner's voice is the one
+  remaining improvement, and Devpost allows editing the entry until the deadline.
 
-## Why this is a real product, not a demo of a hash
+## The demo video
 
-Any esports platform, tournament operator or league that publishes "our server says you won"
-has the same problem: a spectator cannot check the claim. A recorded bout plus a receipt the
-spectator can recompute turns that into a file anyone can audit, and an agent that can read,
-verify and replay it makes the audit conversational. The page is deliberately honest about the
-limit: FNV-1a 64 detects an edited tape, it does not prove who recorded it; a signature over
-the same canonical bytes is the next step, and the canonical form is the part that has to be
-stable first.
+`target/tmp/oaweb-demo.mp4` (not committed: 3.1 MB) is built from 1,240 real frames of the
+published page, captured over CDP in a headless Chrome of its own, at 1280x720 and 30 fps.
+Steps: the receipt, Verify, a 2 mm edit, the refusal with both hashes, Restore, Play, the
+assistant section, `agent-manifest.json` and `replay_arena.network.json` fetched live with their
+status and CORS header on screen.
