@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "replay_arena"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

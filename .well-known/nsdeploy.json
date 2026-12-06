@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "replay_arena",
+      "front_man": "replay_arena_assistant",
+      "aliases": [
+        "replay_arena",
+        "replay_arena_assistant"
+      ],
+      "url": "replay_arena"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

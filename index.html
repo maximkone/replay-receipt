@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Replay Receipt — a 3D bout anyone can check</title>
+    <meta
+      name="description"
+      content="A recorded two-fighter bout as a plain data file, and its 64-bit receipt recomputed in your browser. Ask the assistant what the receipt proves."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main>
+      <header class="hero">
+        <p class="eyebrow">Open agentic web demo · engine2040</p>
+        <h1>Replay Receipt</h1>
+        <p class="lede">
+          A recorded 3D bout is a plain file of positions. This page computes its receipt in your
+          browser, and the assistant explains what that receipt proves — and what it does not.
+        </p>
+      </header>
+
+      <section id="receipt" class="card" aria-labelledby="receipt-heading">
+        <h2 id="receipt-heading">The receipt</h2>
+        <div class="controls">
+          <label>
+            Recording
+            <select id="bout-select" aria-label="Choose a recorded bout"></select>
+          </label>
+          <button id="verify" type="button" class="primary">Verify in this browser</button>
+          <button id="tamper" type="button">Edit one position by 2 mm</button>
+          <button id="restore" type="button">Restore the recording</button>
+        </div>
+        <dl class="facts">
+          <div><dt>Seed</dt><dd id="fact-seed">—</dd></div>
+          <div><dt>Ticks</dt><dd id="fact-ticks">—</dd></div>
+          <div><dt>Samples</dt><dd id="fact-samples">—</dd></div>
+          <div><dt>Canonical bytes</dt><dd id="fact-bytes">—</dd></div>
+          <div class="wide"><dt>Receipt hash (FNV-1a 64)</dt><dd id="fact-hash" class="mono">—</dd></div>
+        </dl>
+        <p id="verify-result" class="result" role="status">Press Verify to recompute the hash here.</p>
+        <p class="note">
+          FNV-1a 64 detects an edited tape. It is not a signature: it does not prove who recorded
+          the bout. The engine prints the same function on its receipt files, so the two numbers
+          are comparable.
+        </p>
+      </section>
+
+      <section id="bout" class="card" aria-labelledby="bout-heading">
+        <h2 id="bout-heading">The recording</h2>
+        <p id="bout-note">—</p>
+        <canvas id="bout-canvas" width="720" height="360" aria-label="Top-down path of the two fighters"></canvas>
+        <p class="legend"><span class="dot fighter-0"></span> fighter 0 <span class="dot fighter-1"></span> fighter 1</p>
+        <button id="replay" type="button">Play the recording</button>
+      </section>
+
+      <section id="assistant" class="card assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask about the receipt</h2>
+        <p>
+          The assistant reads the receipt, verifies a recording on request and can edit one
+          position so you can watch the receipt refuse it. It answers from this page's data only.
+        </p>
+        <p class="note">
+          Your messages and the receipt go to the LLM provider you choose below, with your own key;
+          this site never pays for the calls.
+        </p>
+        <p id="assistant-status" role="status">
+          Connecting the assistant… If this message stays, the assistant could not load. The page
+          still works on its own.
+        </p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-tools">
+            <div data-ns-slot="agents"></div>
+            <details class="assistant-settings">
+              <summary>⚙ AI model settings</summary>
+              <div data-ns-slot="settings"></div>
+            </details>
+          </div>
+          <div data-ns-slot="chat"></div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      Replay Receipt · a recorded bout and a 64-bit receipt, both computed from the same bytes ·
+      engine2040
+    </footer>
+    <script type="module" src="app.js"></script>
+    <script type="module" src="site.js"></script>
+  </body>
+</html>

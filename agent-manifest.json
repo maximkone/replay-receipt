@@ -1,0 +1,77 @@
+{
+  "brand": "Replay Receipt",
+  "networks": [
+    {
+      "name": "replay_arena",
+      "front_man": "replay_arena_assistant",
+      "hocon": "./replay_arena.network.json",
+      "description": "Read a recorded two-fighter 3D bout, verify its 64-bit receipt in your browser, edit one position and watch the receipt refuse it, and replay the recording.",
+      "tags": ["agentified-website", "open-agentic-web", "deterministic-replay"],
+      "sample_queries": [
+        "What does the receipt actually prove?",
+        "Verify the recording against this hash: 58c85c81164315da",
+        "Which recordings are here?",
+        "Break the recording by two millimetres and show me what changes.",
+        "Play the bout.",
+        "Who won the bout?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This page calls no partner site. Its agent uses the page's own actions and the visitor's model key."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "replay_arena",
+    "front_man": "replay_arena_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#e8b04b"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "replay_arena",
+        "front_man": "replay_arena_assistant",
+        "aliases": ["replay_arena", "replay_arena_assistant"],
+        "url": "replay_arena"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_receipt_state",
+      "verify_receipt",
+      "select_recording",
+      "tamper_recording",
+      "restore_recording",
+      "replay_recording"
+    ]
+  }
+}
